@@ -30,10 +30,9 @@ jobs:
 
     - name: Test with Python ${{ matrix.python-version }}
       run: |
-        uv run --frozen pytest --rcfile=.coveragerc \
-          -m pytest --no-cov --junit-xml=reports/xunit-result-${{ matrix.python-version }}.xml tests
-        uv run --frozen coverage xml --rcfile=.coveragerc \
-          -oreports/coverage-${{ matrix.python-version }}.xml
+        uv run --frozen pytest --cov --junit-xml=reports/xunit-result-${{ matrix.python-version }}.xml tests
+#        uv run --frozen coverage xml --rcfile=.coveragerc \
+#          -oreports/coverage-${{ matrix.python-version }}.xml
 
     - name: Analyze with SonarCloud
       uses: SonarSource/sonarqube-scan-action@v5.0.0
