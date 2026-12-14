@@ -6,7 +6,7 @@ name: Test Cases
 on: [push]
 
 jobs:
-  test:
+  unittest:
     runs-on: ubuntu-latest
     continue-on-error: ${{ matrix.experimental }}
     strategy:
@@ -17,7 +17,7 @@ jobs:
           - python-version: "3.16-dev"
             experimental: true
 
-    name: Test Python ${{ matrix.python-version }}
+    name: Python Unit Tests
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -32,11 +32,35 @@ jobs:
       run: |
         uv run --all-extras --frozen \
           pytest --cov --junit-xml=reports/xunit-result-${{ matrix.python-version }}.xml tests
-#        uv run --frozen coverage xml --rcfile=.coveragerc \
-#          -oreports/coverage-${{ matrix.python-version }}.xml
+        uv run --frozen coverage xml -oreports/coverage-${{ matrix.python-version }}.xml
 
     - name: Analyze with SonarCloud
       uses: SonarSource/sonarqube-scan-action@v5.0.0
       env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  linting:
+    runs-on: ubuntu-latest
+
+    name: Python Linting
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
+
+    - name: Setup UV
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        python-version: 3.15
+
+    - name: Install Ruff
+      run:
+        uv pip install ruff
+
+    - parallel:
+      - name: Ruff Format Check
+        run: uv run --frozen ruff format --check .
+
+      - name: Ruff Check
+        run: uv run --frozen ruff check .
