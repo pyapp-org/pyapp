@@ -1,6 +1,7 @@
 """
 Single file sample
 """
+
 from pyapp.app import CliApplication
 from pyapp.events import listen_to
 

@@ -1,4 +1,5 @@
 """Sphinx plugin to document elements of PyApp."""
+
 from typing import Any, Final
 
 from sphinx.application import Sphinx
@@ -6,7 +7,6 @@ from sphinx.ext.autodoc import ModuleDocumenter, bool_option
 from sphinx.util.typing import OptionSpec
 
 from .settings import SettingDef, SettingDefGroup, SettingsCollection
-
 
 DOC_SOURCE: Final[str] = "<autodoc-pyapp>"
 

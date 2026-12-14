@@ -1,5 +1,5 @@
 # Test only upper values are included
-from typing import Sequence
+from collections.abc import Sequence
 
 from pyapp.typed_settings import NamedConfig, NamedPluginConfig, SettingsDef
 
@@ -57,4 +57,3 @@ class MySettings(SettingsDef):
 
 class MyPrefixedSettings(SettingsDef, prefix="FOO_"):
     SETTING_1: str = "my-prefixed-setting"
-

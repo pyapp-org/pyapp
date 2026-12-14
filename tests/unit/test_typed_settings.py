@@ -1,4 +1,4 @@
-from ..settings import MySettings, MyPrefixedSettings
+from ..settings import MyPrefixedSettings, MySettings
 
 
 def test_access_settings():
@@ -15,4 +15,3 @@ def test_access_settings__where_settings_has_a_prefix(settings):
     assert settings.FOO_SETTING_1 == "my-prefixed-setting"
     assert MyPrefixedSettings.SETTING_1 == "my-prefixed-setting"
     assert MySettings.SETTING_1 == 1
-

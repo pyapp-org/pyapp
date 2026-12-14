@@ -1,0 +1,102 @@
+# This workflow will install Python dependencies, run tests across supported Python versions, and lint
+# For more information see: https://help.github.com/actions/language-and-framework-guides/using-python-with-github-actions
+
+name: Repository Quality
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unittest:
+    name: Python Unit Tests
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      matrix:
+        python-version: ['3.12', '3.13', '3.14', '3.15']
+        experimental: [false]
+        include:
+          - python-version: "3.16-dev"
+            experimental: true
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+          fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
+
+    - name: Setup UV
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Test with Python ${{ matrix.python-version }}
+      run: |
+        uv run --all-extras --frozen \
+          pytest --cov --junit-xml=reports/xunit-result-${{ matrix.python-version }}.xml tests
+        uv run --frozen coverage xml -oreports/coverage-${{ matrix.python-version }}.xml
+
+    - name: Upload test reports
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-reports-${{ matrix.python-version }}
+        path: reports/
+        if-no-files-found: error
+
+  sonarcloud:
+    runs-on: ubuntu-latest
+    needs: unittest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+    name: SonarCloud Analysis
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+
+    - name: Download test reports
+      uses: actions/download-artifact@v4
+      with:
+        pattern: test-reports-*
+        path: reports
+        merge-multiple: true
+
+    - name: Analyze with SonarCloud
+      if: ${{ env.SONAR_TOKEN != '' }}
+      uses: SonarSource/sonarqube-scan-action@v5.0.0
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  linting:
+    name: Python Linting
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
+
+    - name: Setup UV
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        python-version: 3.15
+
+    - name: Install Ruff
+      run: uv tool install ruff
+
+    - parallel:
+      - name: Ruff Format Check
+        run: |
+          echo "## Ruff format check" >> ${GITHUB_STEP_SUMMARY}
+          echo "\`\`\`" >> ${GITHUB_STEP_SUMMARY}
+          ruff format --check --output-format grouped >> ${GITHUB_STEP_SUMMARY}
+          echo "\`\`\`" >> ${GITHUB_STEP_SUMMARY}
+
+      - name: Ruff Check
+        run: |
+          echo "## Ruff Check" >> ${GITHUB_STEP_SUMMARY}
+          echo "\`\`\`" >> ${GITHUB_STEP_SUMMARY}
+          ruff check --output-format grouped >> ${GITHUB_STEP_SUMMARY}
+          echo "\`\`\`" >> ${GITHUB_STEP_SUMMARY}

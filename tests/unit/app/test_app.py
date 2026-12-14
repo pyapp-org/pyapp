@@ -1,12 +1,12 @@
 import builtins
 
 import pytest
-from pyapp import app, feature_flags
-from pyapp.app import CliApplication, _key_help, argument
-from pyapp.app.logging_formatter import ColourFormatter
 
 import tests.unit.sample_app
 import tests.unit.sample_app_simple
+from pyapp import app, feature_flags
+from pyapp.app import CliApplication, _key_help, argument
+from pyapp.app.logging_formatter import ColourFormatter
 
 
 @pytest.mark.parametrize("key, expected", (("FOO", "FOO [eek]"), ("BAR", "BAR")))
@@ -213,7 +213,9 @@ class TestCliApplication:
         monkeypatch.setattr(app, "is_root_user", lambda: True)
 
         with pytest.raises(SystemExit):
-            CliApplication(tests.unit.sample_app, root_execution_policy=app.ExecutionPolicy.Deny)
+            CliApplication(
+                tests.unit.sample_app, root_execution_policy=app.ExecutionPolicy.Deny
+            )
 
         captured = capsys.readouterr()
         assert captured.err.startswith("Execution denied")
@@ -268,7 +270,9 @@ class TestCliApplication:
         monkeypatch.setenv("PYAPP_ROOT_EXECUTION_POLICY", "boo")
 
         with pytest.raises(SystemExit):
-            CliApplication(tests.unit.sample_app, root_execution_policy=app.ExecutionPolicy.Deny)
+            CliApplication(
+                tests.unit.sample_app, root_execution_policy=app.ExecutionPolicy.Deny
+            )
 
     def test_execution_policy__where_root_user_with_custom_environment_override(
         self, monkeypatch, capsys
