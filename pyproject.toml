@@ -1,17 +1,19 @@
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-[tool.poetry]
+[project]
 name = "pyapp"
 version = "4.17rc2"
 description = "A Python application framework - Let us handle the boring stuff!"
-authors = ["Tim Savage <tim@savage.company>"]
-license = "BSD-3-Clause"
+authors = [{ name = "Tim Savage", email = "tim@savage.company" }]
+requires-python = ">=3.12,<4"
 readme = "README.rst"
-repository = "https://github.com/pyapp-org/pyapp"
-documentation = "https://docs.pyapp.info"
-keywords = ["framework", "application"]
+license = "BSD-3-Clause"
+keywords = [
+    "framework",
+    "application",
+]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
@@ -20,52 +22,65 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Software Development :: Libraries :: Application Frameworks",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
-packages = [
-    { include = "pyapp", from = "src" },
-    { include = "tests", format = "sdist" },
+dependencies = [
+    "argcomplete~=3.9.1",
+    "colorama",
+    "yarl~=1.25.1",
+    "typing-extensions~=4.16.0",
 ]
-include = ["HISTORY"]
 
-[tool.poetry.dependencies]
-python = "^3.10"
-argcomplete = "^3.2"
-colorama = "*"
-yarl = "*"
-typing_extensions = "*"
-
-pyyaml = {version = "*", optional = true }
-toml = {version = "*", optional = true }
-
-[tool.poetry.group.dev.dependencies]
-pytest = "^8.0"
-pytest-cov = "^7.0.0"
-pytest-asyncio = "^1.2"
-sphinx = "^8.1"
-
-[tool.poetry.extras]
+[project.optional-dependencies]
 yaml = ["pyyaml"]
 toml = ["toml"]
 
-[tool.poetry.urls]
+[project.urls]
+Repository = "https://github.com/pyapp-org/pyapp"
+Documentation = "https://docs.pyapp.info"
 "Bug Tracker" = "https://github.com/pyapp-org/pyapp/issues"
 
-[tool.poetry.plugins."pytest11"]
-"pyapp-pytest" = "pyapp.testing.pytest_plugin"
+[project.entry-points.pytest11]
+pyapp-pytest = "pyapp.testing.pytest_plugin"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0,<10",
+    "pytest-cov>=7.0.0,<8",
+    "pytest-asyncio>=1.2,<2",
+    "sphinx>=8.1,<9",
+]
+
+[tool.uv]
+default-groups = "all"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/pyapp",
+    "tests",
+]
+
+[tool.hatch.build.targets.sdist.force-include]
+HISTORY = "HISTORY"
+
+[tool.hatch.build.targets.wheel]
+include = ["src/pyapp"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src/pyapp" = "pyapp"
 
 [tool.ruff]
 # Same as Black.
 line-length = 88
 indent-width = 4
 
-# Assume Python 3.10
-target-version = "py310"
+# Assume Python 3.12
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["N", "F", "I", "UP", "PL", "A", "G", "S", "E", "SIM", "B"]
