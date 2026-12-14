@@ -1,6 +1,6 @@
 """Sample default settings file with various settings for testing documentation."""
+
 from pathlib import Path
-from typing import Union
 
 from pyapp.typed_settings import NamedConfig, NamedPluginConfig, SettingsDef
 
@@ -36,7 +36,7 @@ class FooSettings(SettingsDef):
     ENSURE_LAST_SETTING: bool = True
 
 
-PATH_TO_SOME_FILE: Union[str, Path] = "/path/to/some/file"
+PATH_TO_SOME_FILE: str | Path = "/path/to/some/file"
 """Path to some file"""
 
 

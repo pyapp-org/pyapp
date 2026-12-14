@@ -3,6 +3,7 @@ Builtin Checks
 ~~~~~~~~~~~~~~
 
 """
+
 from .messages import Warn
 from .registry import Tags, register
 
