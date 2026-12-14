@@ -84,12 +84,11 @@ jobs:
         python-version: 3.15
 
     - name: Install Ruff
-      run:
-        uv pip install --system ruff
+      run: uv tool install ruff
 
     - parallel:
       - name: Ruff Format Check
-        run: uv run --frozen ruff format --check .
+        run: ruff format --check .
 
       - name: Ruff Check
-        run: uv run --frozen ruff check .
+        run: ruff check .
