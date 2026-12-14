@@ -30,7 +30,8 @@ jobs:
 
     - name: Test with Python ${{ matrix.python-version }}
       run: |
-        uv run --frozen pytest --cov --junit-xml=reports/xunit-result-${{ matrix.python-version }}.xml tests
+        uv run --all-extras --frozen \
+          pytest --cov --junit-xml=reports/xunit-result-${{ matrix.python-version }}.xml tests
 #        uv run --frozen coverage xml --rcfile=.coveragerc \
 #          -oreports/coverage-${{ matrix.python-version }}.xml
 
