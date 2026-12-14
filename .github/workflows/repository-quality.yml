@@ -91,12 +91,12 @@ jobs:
         run: |
           echo "## Ruff format check" >> ${GITHUB_STEP_SUMMARY}
           echo "```" >> ${GITHUB_STEP_SUMMARY}
-          ruff format --check . --output-format grouped >> ${GITHUB_STEP_SUMMARY}
+          ruff format --check --output-format grouped >> ${GITHUB_STEP_SUMMARY}
           echo "```" >> ${GITHUB_STEP_SUMMARY}
 
       - name: Ruff Check
         run: |
-          echo "## Ruff format check" >> ${GITHUB_STEP_SUMMARY}
+          echo "## Ruff Check" >> ${GITHUB_STEP_SUMMARY}
           echo "```" >> ${GITHUB_STEP_SUMMARY}
-          ruff check . --output-format grouped >> ${GITHUB_STEP_SUMMARY}
+          ruff check --output-format grouped >> ${GITHUB_STEP_SUMMARY}
           echo "```" >> ${GITHUB_STEP_SUMMARY}
