@@ -1,7 +1,7 @@
 # This workflow will install Python dependencies, run tests across supported Python versions, and lint
 # For more information see: https://help.github.com/actions/language-and-framework-guides/using-python-with-github-actions
 
-name: Test Cases
+name: Repository Quality
 
 on:
   push:
@@ -9,6 +9,7 @@ on:
 
 jobs:
   unittest:
+    name: Python Unit Tests
     runs-on: ubuntu-latest
     continue-on-error: ${{ matrix.experimental }}
     strategy:
@@ -19,7 +20,6 @@ jobs:
           - python-version: "3.16-dev"
             experimental: true
 
-    name: Python Unit Tests
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -70,9 +70,9 @@ jobs:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   linting:
+    name: Python Linting
     runs-on: ubuntu-latest
 
-    name: Python Linting
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -88,7 +88,15 @@ jobs:
 
     - parallel:
       - name: Ruff Format Check
-        run: ruff format --check .
+        run: |
+          echo "## Ruff format check" >> ${GITHUB_STEP_SUMMARY}
+          echo "```" >> ${GITHUB_STEP_SUMMARY}
+          ruff format --check . --output-format grouped >> ${GITHUB_STEP_SUMMARY}
+          echo "```" >> ${GITHUB_STEP_SUMMARY}
 
       - name: Ruff Check
-        run: ruff check .
+        run: |
+          echo "## Ruff format check" >> ${GITHUB_STEP_SUMMARY}
+          echo "```" >> ${GITHUB_STEP_SUMMARY}
+          ruff check . --output-format grouped >> ${GITHUB_STEP_SUMMARY}
+          echo "```" >> ${GITHUB_STEP_SUMMARY}
